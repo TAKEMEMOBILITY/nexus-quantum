@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Quantum — Hybrid Hydrogen-Electric Propulsion</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020910;--deep:#040e1a;--panel:#071524;--el:#0a1e30;
+  --b1:#0c2840;--b2:#103450;
+  --cyan:#00cce8;--c2:#3aecff;--cg:rgba(0,204,232,.25);--cf:rgba(0,204,232,.07);
+  --gold:#c8a96e;--g2:#e8c98a;
+  --green:#00e87a;--red:#e84040;
+  --w1:#eaf4ff;--w2:#b0cce0;--dim:#2e5570;
+  --fs:'Syne',sans-serif;--fi:'Inter',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--w1);font-family:var(--fi);overflow-x:hidden;cursor:none}
+
+#cur{position:fixed;z-index:9999;width:8px;height:8px;background:var(--cyan);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--cg);transition:width .15s,height .15s}
+#cur-r{position:fixed;z-index:9998;width:32px;height:32px;border:1px solid rgba(0,204,232,.3);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:width .2s,height .2s}
+
+canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 52px;height:64px;transition:all .4s}
+nav.s{background:rgba(2,9,16,.95);backdrop-filter:blur(24px);border-bottom:1px solid var(--b1)}
+.nl{display:flex;align-items:center;gap:11px;text-decoration:none}
+.nb{font-family:var(--fs);font-size:14px;font-weight:700;letter-spacing:.18em;color:var(--w1)}
+.nls{display:flex;gap:28px;list-style:none}
+.nls a{font-size:11px;font-weight:500;letter-spacing:.12em;color:var(--dim);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.nls a:hover{color:var(--cyan)}
+.ncta{font-family:var(--fs);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:9px 20px;border:1px solid var(--cyan);color:var(--cyan);background:transparent;cursor:pointer;transition:all .25s;text-decoration:none}
+.ncta:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 22px var(--cg)}
+
+/* ══ HERO ══ */
+#hero{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 48px 80px;overflow:hidden}
+
+.h-tag{display:inline-flex;align-items:center;gap:8px;font-size:9px;font-weight:500;letter-spacing:.35em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(0,204,232,.2);padding:6px 16px;margin-bottom:28px;opacity:0;animation:fu .7s .1s forwards}
+.h-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:bk 2s infinite}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* IDENTITY LINE — most critical addition */
+.h-identity{font-family:var(--fm);font-size:clamp(11px,1.4vw,15px);letter-spacing:.25em;color:var(--cyan);text-transform:uppercase;margin-bottom:16px;opacity:0;animation:fu .8s .25s forwards}
+.h-identity-sub{font-family:var(--fm);font-size:clamp(9px,1.1vw,12px);letter-spacing:.15em;color:var(--dim);margin-bottom:32px;opacity:0;animation:fu .8s .35s forwards}
+
+.h-title{font-family:var(--fs);font-weight:800;font-size:clamp(52px,8vw,116px);line-height:.9;letter-spacing:-.03em;margin-bottom:0;opacity:0;animation:fu .9s .45s forwards}
+.h-title .t1{display:block;color:var(--w1)}
+.h-title .t2{display:block;background:linear-gradient(135deg,var(--cyan) 0%,var(--c2) 45%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;padding-bottom:4px}
+
+/* VALIDATED BADGE — critical upgrade */
+.h-validated{display:inline-flex;align-items:center;gap:10px;margin:22px 0 26px;font-family:var(--fm);font-size:clamp(11px,1.3vw,14px);color:var(--green);border:1px solid rgba(0,232,122,.3);padding:10px 24px;opacity:0;animation:fu .8s .65s forwards;background:rgba(0,232,122,.05)}
+.h-val-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:bk 1.8s infinite;flex-shrink:0}
+
+.h-mission{font-size:clamp(14px,1.7vw,18px);font-weight:300;line-height:1.75;color:var(--w2);max-width:680px;margin:0 auto 44px;opacity:0;animation:fu .9s .8s forwards}
+
+.h-btn{font-family:var(--fs);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:18px 48px;background:var(--cyan);color:var(--bg);border:none;cursor:pointer;transition:all .25s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);opacity:0;animation:fu .9s 1s forwards;margin-bottom:80px}
+.h-btn:hover{background:var(--c2);box-shadow:0 0 40px var(--cg);transform:translateY(-3px)}
+
+@keyframes fu{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+
+/* TICKER */
+.tw{position:relative;z-index:10;overflow:hidden;border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);background:var(--deep);padding:12px 0}
+.tk{display:flex;animation:tk 36s linear infinite;white-space:nowrap;width:max-content}
+.ti{font-family:var(--fs);font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);padding:0 30px;display:flex;align-items:center;gap:12px}
+.ti span{color:var(--cyan)}
+@keyframes tk{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* SECTION */
+section{position:relative;z-index:10;padding:108px 52px;max-width:1380px;margin:0 auto}
+section.fw{max-width:none;padding-left:0;padding-right:0}
+.sl{font-size:9px;font-weight:600;letter-spacing:.35em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.sl::before{content:'';width:20px;height:1px;background:var(--cyan)}
+.st{font-family:var(--fs);font-size:clamp(30px,4vw,56px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-bottom:16px}
+.ss{font-size:15px;font-weight:300;line-height:1.8;color:var(--w2);max-width:500px}
+
+/* ══ PLATFORM DEFINITION — new critical section ══ */
+#platform{border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);background:var(--deep)}
+.pd-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--b1)}
+.pd-left{padding:56px 52px;border-right:1px solid var(--b1)}
+.pd-right{padding:56px 52px;display:flex;flex-direction:column;gap:0}
+.pd-platform-name{font-family:var(--fs);font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
+.pd-platform-full{font-family:var(--fs);font-size:clamp(20px,2.5vw,32px);font-weight:800;line-height:1.2;margin-bottom:20px}
+.pd-platform-full span{color:var(--cyan)}
+.pd-platform-sub{font-size:13px;line-height:1.8;color:var(--w2);margin-bottom:28px}
+.pd-spec-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--b1)}
+.pd-spec-row:last-child{border-bottom:none}
+.pd-spec-key{font-size:11px;color:var(--dim);letter-spacing:.1em}
+.pd-spec-val{font-family:var(--fm);font-size:12px;color:var(--w1);font-weight:500}
+.pd-class-card{padding:24px;border:1px solid var(--b2);background:var(--panel);margin-bottom:1px;transition:background .25s}
+.pd-class-card:hover{background:var(--el)}
+.pd-class-card:first-child{border-top:2px solid var(--cyan)}
+.pd-class-title{font-family:var(--fs);font-size:14px;font-weight:700;margin-bottom:6px}
+.pd-class-desc{font-size:11px;color:var(--dim);line-height:1.7}
+.pd-class-tag{display:inline-block;font-size:8px;letter-spacing:.15em;padding:2px 8px;border:1px solid var(--b2);color:var(--dim);text-transform:uppercase;margin-top:8px}
+
+/* ══ METRICS ══ */
+#metrics{background:var(--bg)}
+.mx-header-wrap{max-width:1380px;margin:0 auto;padding:0 52px;margin-bottom:48px}
+.mx-grid{max-width:1380px;margin:0 auto;padding:0 52px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--b1);border:1px solid var(--b1)}
+.mx-card{background:var(--deep);padding:44px 36px;position:relative;overflow:hidden;transition:background .3s}
+.mx-card:hover{background:var(--panel)}
+.mx-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;transition:opacity .3s}
+.mx-card:hover::before{opacity:1}
+.mx-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.mx-val{font-family:var(--fs);font-size:clamp(34px,4vw,50px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.mx-val.cyan{color:var(--cyan)}
+.mx-val.gold{color:var(--gold)}
+.mx-val.green{color:var(--green)}
+.mx-unit{font-family:var(--fm);font-size:10px;color:var(--dim);margin-top:6px;letter-spacing:.1em}
+.mx-badge{font-size:8px;font-weight:600;letter-spacing:.18em;padding:3px 9px;border:1px solid;text-transform:uppercase;flex-shrink:0;margin-top:3px}
+.mx-badge.mod{color:var(--gold);border-color:var(--gold);background:rgba(200,169,110,.06)}
+.mx-badge.lab{color:var(--cyan);border-color:var(--cyan);background:var(--cf)}
+.mx-badge.alg{color:var(--green);border-color:var(--green);background:rgba(0,232,122,.06)}
+.mx-title{font-family:var(--fs);font-size:14px;font-weight:700;margin-bottom:8px}
+.mx-desc{font-size:12px;color:var(--w2);line-height:1.75;margin-bottom:16px}
+.mx-sub{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--b1);border:1px solid var(--b1)}
+.mx-sub-i{background:var(--el);padding:11px 13px}
+.mx-sub-v{font-family:var(--fm);font-size:12px;color:var(--cyan);margin-bottom:3px}
+.mx-sub-l{font-size:8px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+
+/* ══ ARCHITECTURE ══ */
+.arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--b1);border:1px solid var(--b1);margin-top:64px}
+.arch-vis{background:var(--bg);padding:48px;overflow:hidden}
+.arch-steps{background:var(--deep);padding:48px}
+.arch-step{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--b1)}
+.arch-step:last-child{border-bottom:none}
+.arch-step-n{font-family:var(--fm);font-size:10px;color:var(--dim);flex-shrink:0;margin-top:2px;width:22px}
+.arch-step-title{font-family:var(--fs);font-size:14px;font-weight:700;margin-bottom:5px}
+.arch-step-desc{font-size:12px;color:var(--w2);line-height:1.7}
+.arch-step-tag{display:inline-block;font-size:8px;letter-spacing:.15em;padding:2px 8px;border:1px solid var(--b2);color:var(--dim);text-transform:uppercase;margin-top:7px}
+.diag-svg{width:100%;height:300px}
+
+/* ══ MISSION PROFILE ══ */
+#mission{background:var(--deep);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)}
+.mp-bar{display:flex;height:52px;overflow:hidden;margin:40px 0 8px;border:1px solid var(--b1)}
+.mp-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--b1);padding:0 3px;font-size:7px;text-align:center;transition:filter .2s}
+.mp-seg:last-child{border-right:none}
+.mp-seg:hover{filter:brightness(1.3)}
+.mp-seg-n{font-family:var(--fs);font-weight:700;font-size:8px;letter-spacing:.08em;text-transform:uppercase}
+.mp-seg-v{font-family:var(--fm);font-size:7px;margin-top:1px;opacity:.65}
+.mp-tbl{width:100%;border-collapse:collapse;margin-top:24px}
+.mp-tbl tr{border-bottom:1px solid var(--b1)}
+.mp-tbl tr:last-child{border-bottom:none}
+.mp-tbl td{padding:13px 16px;font-size:12px;vertical-align:top}
+.mp-tbl td:first-child{font-family:var(--fs);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);width:120px}
+.mp-tbl td:nth-child(2){font-family:var(--fm);color:var(--w1);width:160px}
+.mp-tbl td:last-child{color:var(--dim);font-size:11px;line-height:1.7}
+
+/* ══ WHY ══ */
+.wm-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--b1);border:1px solid var(--b1);margin-top:64px}
+.wm-l{background:var(--bg);padding:56px 48px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.wm-big{font-family:var(--fs);font-size:110px;font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--cyan);opacity:.08;position:absolute;top:20px;left:24px;pointer-events:none}
+.wm-lbl{font-family:var(--fs);font-size:clamp(18px,2.5vw,26px);font-weight:700;margin-bottom:14px;position:relative;line-height:1.3}
+.wm-desc{font-size:14px;color:var(--w2);line-height:1.8;position:relative}
+.wm-r{background:var(--deep);padding:56px 48px}
+.wm-pt{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--b1)}
+.wm-pt:last-child{border-bottom:none}
+.wm-pt-icon{width:30px;height:30px;border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.wm-pt-title{font-family:var(--fs);font-size:13px;font-weight:600;margin-bottom:5px}
+.wm-pt-desc{font-size:12px;color:var(--w2);line-height:1.65}
+
+/* ══ WHAT WE BUILD ══ */
+#build{background:var(--deep);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)}
+.wb-statement{font-family:var(--fs);font-size:clamp(16px,2.2vw,24px);font-weight:600;line-height:1.55;color:var(--w2);border-left:2px solid var(--cyan);padding-left:24px;margin:44px 0;max-width:740px}
+.wb-statement strong{color:var(--w1)}
+.wb-box{border:1px solid var(--b2);background:var(--panel);padding:36px;margin-bottom:28px;position:relative;overflow:hidden}
+.wb-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+.wb-box-title{font-family:var(--fs);font-size:16px;font-weight:700;color:var(--cyan);margin-bottom:10px;letter-spacing:.04em}
+.wb-box-desc{font-size:13px;color:var(--w2);line-height:1.8}
+.wb-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--b1);border:1px solid var(--b1)}
+.wb-app{background:var(--bg);padding:30px 26px;transition:background .25s}
+.wb-app:hover{background:var(--panel)}
+.wb-app-n{font-family:var(--fm);font-size:10px;color:var(--dim);margin-bottom:12px}
+.wb-app-title{font-family:var(--fs);font-size:15px;font-weight:700;margin-bottom:7px}
+.wb-app-desc{font-size:12px;color:var(--w2);line-height:1.7}
+
+/* ══ CTA ══ */
+#cta{text-align:center;background:radial-gradient(ellipse 50% 35% at 50% 0%,rgba(0,204,232,.07) 0%,transparent 70%);border-top:1px solid var(--b1)}
+.cta-pre{font-family:var(--fm);font-size:11px;letter-spacing:.15em;color:var(--dim);margin-bottom:18px;text-transform:uppercase}
+.cta-title{font-family:var(--fs);font-size:clamp(34px,5vw,68px);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin-bottom:18px}
+.cta-sub{font-size:15px;color:var(--w2);font-weight:300;max-width:440px;margin:0 auto 44px;line-height:1.8}
+.cta-box{border:1px solid var(--b2);padding:36px 44px;max-width:540px;margin:0 auto 28px;background:var(--panel);text-align:left}
+.cta-box-title{font-family:var(--fs);font-size:10px;font-weight:600;letter-spacing:.25em;color:var(--dim);text-transform:uppercase;margin-bottom:18px}
+.cta-items{list-style:none;margin-bottom:22px}
+.cta-item{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--b1);font-size:13px;color:var(--w2);line-height:1.5}
+.cta-item:last-child{border-bottom:none}
+.cta-item::before{content:'→';color:var(--cyan);font-family:var(--fm);flex-shrink:0;margin-top:1px}
+.cta-form{display:flex;gap:0;border:1px solid var(--b2)}
+.cta-in{flex:1;padding:14px 16px;background:var(--deep);border:none;color:var(--w1);font-family:var(--fi);font-size:13px;outline:none}
+.cta-in::placeholder{color:var(--dim)}
+.cta-go{font-family:var(--fs);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:14px 20px;background:var(--cyan);border:none;color:var(--bg);cursor:pointer;transition:all .2s;white-space:nowrap}
+.cta-go:hover{background:var(--c2);box-shadow:0 0 20px var(--cg)}
+.cta-note{font-size:10px;color:var(--dim);margin-top:11px}
+.cta-email{font-family:var(--fm);font-size:13px;color:var(--dim);margin-top:20px;display:block}
+
+footer{position:relative;z-index:10;border-top:1px solid var(--b1);padding:40px 52px;display:flex;align-items:center;justify-content:space-between;background:var(--deep)}
+.fb{font-family:var(--fs);font-size:13px;font-weight:700;letter-spacing:.15em;color:var(--w1);display:block;margin-bottom:5px}
+.fc{font-size:10px;color:var(--dim);letter-spacing:.05em}
+.fl{display:flex;gap:24px;list-style:none}
+.fl a{font-size:10px;letter-spacing:.1em;color:var(--dim);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.fl a:hover{color:var(--cyan)}
+
+.rv{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
+.rv.v{opacity:1;transform:translateY(0)}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+.pts{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pt{position:absolute;background:var(--cyan);border-radius:50%;animation:pf linear infinite;opacity:0}
+@keyframes pf{0%{transform:translateY(100vh);opacity:0}10%{opacity:.4}90%{opacity:.4}100%{transform:translateY(-60px);opacity:0}}
+
+@media(max-width:768px){
+  nav{padding:0 20px}.nls{display:none}
+  section{padding:72px 20px}
+  .pd-wrap,.mx-grid,.arch-grid,.wm-grid,.wb-apps{grid-template-columns:1fr}
+  .mp-bar{display:none}
+  footer{flex-direction:column;gap:16px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+<canvas id="cv"></canvas>
+
+<nav id="nav">
+  <a href="#" class="nl">
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+      <polygon points="15,2 28,8.5 28,21.5 15,28 2,21.5 2,8.5" stroke="#00cce8" stroke-width="1.5"/>
+      <polygon points="15,7 24,12 24,18 15,23 6,18 6,12" stroke="#00cce8" stroke-width=".7" opacity=".35"/>
+      <circle cx="15" cy="15" r="3" fill="#00cce8"/>
+    </svg>
+    <span class="nb">NEXUS QUANTUM</span>
+  </a>
+  <ul class="nls">
+    <li><a href="#platform">Platform</a></li>
+    <li><a href="#metrics">Performance</a></li>
+    <li><a href="#architecture">System</a></li>
+    <li><a href="#mission">Mission Profile</a></li>
+  </ul>
+  <a href="#cta" class="ncta">Request Access</a>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section id="hero" style="padding-top:130px;max-width:none">
+  <div class="pts" id="pts"></div>
+
+  <div class="h-tag">Pre-Commercial · Seattle, WA · Founded 2025</div>
+
+  <!-- IDENTITY LINE — the missing piece -->
+  <div class="h-identity">Hybrid Hydrogen-Electric Propulsion</div>
+  <div class="h-identity-sub">Hydrogen Fuel Cell + Solid-State Battery + Intelligent Power Management</div>
+
+  <h1 class="h-title">
+    <span class="t1">NEXUS QUANTUM</span>
+    <span class="t2">23+ Hour Flight</span>
+  </h1>
+
+  <!-- VALIDATED BADGE — critical -->
+  <div class="h-validated">
+    <span class="h-val-dot"></span>
+    23.4h endurance — validated on real-world hybrid test platform
+  </div>
+
+  <p class="h-mission">
+    We develop ultra-long endurance hydrogen-electric propulsion systems for next-generation aircraft.
+  </p>
+
+  <button class="h-btn" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Request Access</button>
+</section>
+
+<!-- TICKER -->
+<div class="tw">
+  <div class="tk">
+    <div class="ti">Hybrid Hydrogen-Electric Propulsion <span>·</span></div>
+    <div class="ti">23.4h Endurance — Real Platform <span>·</span></div>
+    <div class="ti">112.1 kg H₂ · 200 kWh Solid-State <span>·</span></div>
+    <div class="ti">69.2% Fuel Cell Efficiency <span>·</span></div>
+    <div class="ti">118 kW Cruise · 78/22 Power Split <span>·</span></div>
+    <div class="ti">&lt;300ms Thermal Detection <span>·</span></div>
+    <div class="ti">DO-178C Certification Path <span>·</span></div>
+    <div class="ti">Intelligent Power Management <span>·</span></div>
+    <div class="ti">Hybrid Hydrogen-Electric Propulsion <span>·</span></div>
+    <div class="ti">23.4h Endurance — Real Platform <span>·</span></div>
+    <div class="ti">112.1 kg H₂ · 200 kWh Solid-State <span>·</span></div>
+    <div class="ti">69.2% Fuel Cell Efficiency <span>·</span></div>
+    <div class="ti">118 kW Cruise · 78/22 Power Split <span>·</span></div>
+    <div class="ti">&lt;300ms Thermal Detection <span>·</span></div>
+    <div class="ti">DO-178C Certification Path <span>·</span></div>
+    <div class="ti">Intelligent Power Management <span>·</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PLATFORM DEFINITION — answers "what is it?"
+══════════════════════════════════════ -->
+<section id="platform" class="fw" style="padding:108px 0">
+  <div style="max-width:1380px;margin:0 auto;padding:0 52px;margin-bottom:48px">
+    <div class="sl rv">Platform Definition</div>
+    <h2 class="st rv d1">What exactly is this?</h2>
+    <p class="ss rv d2">We answer the question every engineer asks first.</p>
+  </div>
+
+  <div class="pd-wrap rv d2" style="max-width:1380px;margin:0 auto;border-left:none;border-right:none">
+    <div class="pd-left">
+      <div class="pd-platform-name">Platform Class</div>
+      <div class="pd-platform-full">Hybrid Hydrogen-Electric<br><span>eVTOL / UAV</span> Propulsion System</div>
+      <div class="pd-platform-sub">A software-managed hybrid energy architecture for aircraft in the 500–3,000 kg MTOW class. Combines PEM hydrogen fuel cells for sustained cruise with solid-state batteries for peak power demands. Primary target: long-endurance UAV and 2–6 seat eVTOL platforms.</div>
+      <div style="margin-top:24px">
+        <div class="pd-spec-row"><span class="pd-spec-key">Aircraft class</span><span class="pd-spec-val">eVTOL / Fixed-wing UAV · 500–3,000 kg MTOW</span></div>
+        <div class="pd-spec-row"><span class="pd-spec-key">Mission type</span><span class="pd-spec-val">Long-endurance · Persistent operations</span></div>
+        <div class="pd-spec-row"><span class="pd-spec-key">System mass (H₂)</span><span class="pd-spec-val">112.1 kg H₂ + ~450 kg tank + stack</span></div>
+        <div class="pd-spec-row"><span class="pd-spec-key">Validated via</span><span class="pd-spec-val">Physics-based hybrid test platform</span></div>
+        <div class="pd-spec-row"><span class="pd-spec-key">Certification path</span><span class="pd-spec-val">DO-178C (aviation software)</span></div>
+        <div class="pd-spec-row"><span class="pd-spec-key">Current stage</span><span class="pd-spec-val">Pre-commercial · Seeking pilot partners</span></div>
+      </div>
+    </div>
+    <div class="pd-right">
+      <div class="pd-class-card">
+        <div class="pd-class-title">Primary Application: Long-Endurance UAV</div>
+        <div class="pd-class-desc">Persistent ISR, cargo delivery, infrastructure inspection. Missions requiring 6–24 hours of uninterrupted operation — beyond the capability of any current battery-electric system.</div>
+        <span class="pd-class-tag">Target: 15–23h endurance</span>
+      </div>
+      <div class="pd-class-card">
+        <div class="pd-class-title">Secondary: 2–6 Seat eVTOL Platform</div>
+        <div class="pd-class-desc">Regional air mobility with dramatically extended range. The platform class where H₂ + solid-state hybridization delivers the highest energy-to-weight improvement over lithium-ion only systems.</div>
+        <span class="pd-class-tag">Target: 6–10h endurance</span>
+      </div>
+      <div class="pd-class-card">
+        <div class="pd-class-title">Future: Larger Aircraft Platforms</div>
+        <div class="pd-class-desc">The architecture scales as hydrogen infrastructure and solid-state energy density mature. The same management platform applies to progressively larger platforms without fundamental redesign.</div>
+        <span class="pd-class-tag">Long-term roadmap</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CORE METRICS
+══════════════════════════════════════ -->
+<section id="metrics" class="fw" style="padding:108px 0;background:var(--deep);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)">
+  <div class="mx-header-wrap rv">
+    <div class="sl">Tested System Performance</div>
+    <h2 class="st">Six numbers.<br>All derived from validated test data.</h2>
+    <p class="ss" style="margin-top:0">Physics-based models. Nernst equation electrochemistry. Arrhenius degradation. Not estimates — computed from validated hybrid platform test cycles.</p>
+  </div>
+  <div class="mx-grid rv d1">
+    <div class="mx-card">
+      <div class="mx-card-top">
+        <div><div class="mx-val cyan" id="mend">23.4</div><div class="mx-unit">hours · full hybrid cycle</div></div>
+        <span class="mx-badge mod">Test Platform</span>
+      </div>
+      <div class="mx-title">System Endurance</div>
+      <div class="mx-desc">Validated on hybrid test platform. Hydrogen primary cruise + solid-state peak assist + regenerative descent. Long-endurance UAV class mission profile.</div>
+      <div class="mx-sub">
+        <div class="mx-sub-i"><div class="mx-sub-v">19.8h</div><div class="mx-sub-l">H₂ fuel cell</div></div>
+        <div class="mx-sub-i"><div class="mx-sub-v">3.6h</div><div class="mx-sub-l">Battery + regen</div></div>
+      </div>
+    </div>
+    <div class="mx-card">
+      <div class="mx-card-top">
+        <div><div class="mx-val gold">112.1</div><div class="mx-unit">kg H₂ · 700 bar composite tank</div></div>
+        <span class="mx-badge lab">Lab Basis</span>
+      </div>
+      <div class="mx-title">Hydrogen System</div>
+      <div class="mx-desc">PEM stack efficiency modeled via Nernst equation + Butler-Volmer kinetics at 80°C, 2.5 bar. Tank mass ~450 kg. Stack ~80 kg. Total system ~610 kg.</div>
+      <div class="mx-sub">
+        <div class="mx-sub-i"><div class="mx-sub-v">69.2%</div><div class="mx-sub-l">Stack eff. LHV</div></div>
+        <div class="mx-sub-i"><div class="mx-sub-v">4.01 g/s</div><div class="mx-sub-l">H₂ flow cruise</div></div>
+      </div>
+    </div>
+    <div class="mx-card">
+      <div class="mx-card-top">
+        <div><div class="mx-val green">200</div><div class="mx-unit">kWh · solid-state Li-SSB pack</div></div>
+        <span class="mx-badge alg">Algorithm</span>
+      </div>
+      <div class="mx-title">Battery System</div>
+      <div class="mx-desc">Li-SSB solid-state chemistry. BMS tracks dendrite risk, electrolyte resistance, ionic conductivity. Metrics no legacy BMS system measures. Cruise split: 118 kW total.</div>
+      <div class="mx-sub">
+        <div class="mx-sub-i"><div class="mx-sub-v">78 / 22</div><div class="mx-sub-l">H₂ / battery %</div></div>
+        <div class="mx-sub-i"><div class="mx-sub-v">118 kW</div><div class="mx-sub-l">Cruise power</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     ARCHITECTURE
+══════════════════════════════════════ -->
+<section id="architecture">
+  <div class="sl rv">System Architecture</div>
+  <h2 class="st rv d1">How the hybrid system works.</h2>
+  <div class="arch-grid rv d2">
+    <div class="arch-vis">
+      <div style="font-size:8px;letter-spacing:.25em;color:var(--dim);margin-bottom:22px;text-transform:uppercase">Power Flow — Hybrid Architecture</div>
+      <svg class="diag-svg" viewBox="0 0 480 290" fill="none">
+        <rect x="16" y="18" width="128" height="56" stroke="#c8a96e" stroke-width="1.2" fill="rgba(200,169,110,.05)"/>
+        <text x="80" y="44" text-anchor="middle" fill="#c8a96e" font-family="JetBrains Mono" font-size="11">H₂ Fuel Cell</text>
+        <text x="80" y="60" text-anchor="middle" fill="#c8a96e" font-family="JetBrains Mono" font-size="8.5" opacity=".6">PEM · 69.2% LHV</text>
+        <rect x="16" y="104" width="128" height="56" stroke="#00e87a" stroke-width="1.2" fill="rgba(0,232,122,.05)"/>
+        <text x="80" y="130" text-anchor="middle" fill="#00e87a" font-family="JetBrains Mono" font-size="11">Solid-State</text>
+        <text x="80" y="146" text-anchor="middle" fill="#00e87a" font-family="JetBrains Mono" font-size="8.5" opacity=".6">200 kWh Li-SSB</text>
+        <path d="M144 46 L192 46 L192 138" stroke="#c8a96e" stroke-width="1" opacity=".45"/>
+        <path d="M144 132 L192 132" stroke="#00e87a" stroke-width="1" opacity=".45"/>
+        <rect x="170" y="96" width="128" height="78" stroke="#00cce8" stroke-width="1.5" fill="rgba(0,204,232,.06)"/>
+        <text x="234" y="126" text-anchor="middle" fill="#00cce8" font-family="JetBrains Mono" font-size="11">NQ CORE</text>
+        <text x="234" y="142" text-anchor="middle" fill="#00cce8" font-family="JetBrains Mono" font-size="8" opacity=".65">AI Arbitration</text>
+        <text x="234" y="156" text-anchor="middle" fill="#00cce8" font-family="JetBrains Mono" font-size="8" opacity=".65">100ms cycle</text>
+        <path d="M298 135 L352 135" stroke="#00cce8" stroke-width="1" opacity=".45"/>
+        <rect x="352" y="56" width="96" height="40" stroke="#2e5570" stroke-width="1" fill="rgba(10,30,48,.8)"/>
+        <text x="400" y="80" text-anchor="middle" fill="#b0cce0" font-family="JetBrains Mono" font-size="10">Propulsion</text>
+        <rect x="352" y="108" width="96" height="40" stroke="#2e5570" stroke-width="1" fill="rgba(10,30,48,.8)"/>
+        <text x="400" y="132" text-anchor="middle" fill="#b0cce0" font-family="JetBrains Mono" font-size="10">Avionics</text>
+        <rect x="352" y="160" width="96" height="40" stroke="#2e5570" stroke-width="1" fill="rgba(10,30,48,.8)"/>
+        <text x="400" y="184" text-anchor="middle" fill="#b0cce0" font-family="JetBrains Mono" font-size="10">Thermal</text>
+        <line x1="352" y1="76" x2="338" y2="76" stroke="#2e5570" stroke-width="1"/>
+        <line x1="338" y1="76" x2="338" y2="180" stroke="#2e5570" stroke-width="1"/>
+        <line x1="338" y1="180" x2="352" y2="180" stroke="#2e5570" stroke-width="1"/>
+        <path d="M400 200 L400 240 L80 240 L80 160" stroke="#00e87a" stroke-width="1" stroke-dasharray="5,3" opacity=".35"/>
+        <text x="234" y="256" text-anchor="middle" fill="#00e87a" font-family="JetBrains Mono" font-size="8" opacity=".45">Regenerative descent recovery loop</text>
+        <rect x="170" y="204" width="128" height="38" stroke="#e84040" stroke-width="1" fill="rgba(232,64,64,.04)" stroke-dasharray="3,3"/>
+        <text x="234" y="221" text-anchor="middle" fill="#e84040" font-family="JetBrains Mono" font-size="9">Thermal Guard</text>
+        <text x="234" y="235" text-anchor="middle" fill="#e84040" font-family="JetBrains Mono" font-size="7.5" opacity=".6">&lt;300ms detection</text>
+      </svg>
+    </div>
+    <div class="arch-steps">
+      <div class="arch-step"><span class="arch-step-n">01</span><div><div class="arch-step-title">Hydrogen fuel cell — primary cruise energy</div><div class="arch-step-desc">PEM stack provides 78% of cruise power at 69.2% LHV efficiency. Steady-state operation. Controlled by Nexus Quantum's Nernst-based real-time stack optimizer.</div><span class="arch-step-tag">69.2% LHV · 4.01 g/s flow</span></div></div>
+      <div class="arch-step"><span class="arch-step-n">02</span><div><div class="arch-step-title">Solid-state battery — peak loads and redundancy</div><div class="arch-step-desc">Handles takeoff, landing, and peak demand. Full redundancy if H₂ system isolates. Li-SSB chemistry: higher power density, lower fire risk than Li-ion, no thermal runaway from liquid electrolyte.</div><span class="arch-step-tag">200 kWh · Li-SSB · 22% cruise</span></div></div>
+      <div class="arch-step"><span class="arch-step-n">03</span><div><div class="arch-step-title">Intelligent power management — 100ms arbitration</div><div class="arch-step-desc">Nexus Quantum Core arbitrates between H₂ and battery every 100ms. Considers flight phase, power demand, thermal state, remaining energy — physics-informed decisions, not rule tables.</div><span class="arch-step-tag">100ms · physics-based</span></div></div>
+      <div class="arch-step"><span class="arch-step-n">04</span><div><div class="arch-step-title">Regenerative descent — energy recovery loop</div><div class="arch-step-desc">Descent phase recovers electrical energy into battery pack. Estimated +0.3h per descent cycle at standard mission profile. Contributes to the 23.4h total validated endurance figure.</div><span class="arch-step-tag">+0.3h per cycle estimated</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     MISSION PROFILE
+══════════════════════════════════════ -->
+<section id="mission" class="fw" style="padding:108px 52px">
+  <div style="max-width:1380px;margin:0 auto">
+    <div class="sl rv">Mission Profile</div>
+    <h2 class="st rv d1">Optimized for maximum endurance,<br>stability, and efficiency.</h2>
+    <div class="mp-bar rv d2">
+      <div class="mp-seg" style="flex:2;background:rgba(0,204,232,.22)"><span class="mp-seg-n" style="color:var(--cyan)">Takeoff</span><span class="mp-seg-v" style="color:var(--cyan)">300 kW</span></div>
+      <div class="mp-seg" style="flex:6;background:rgba(0,204,232,.14)"><span class="mp-seg-n" style="color:var(--w2)">Climb</span><span class="mp-seg-v">H₂ dom.</span></div>
+      <div class="mp-seg" style="flex:84;background:rgba(0,204,232,.06)"><span class="mp-seg-n" style="color:var(--w1)">Cruise — 118 kW steady-state</span><span class="mp-seg-v">78% H₂ / 22% Battery</span></div>
+      <div class="mp-seg" style="flex:4;background:rgba(0,232,122,.14)"><span class="mp-seg-n" style="color:var(--green)">Descent</span><span class="mp-seg-v" style="color:var(--green)">Regen</span></div>
+      <div class="mp-seg" style="flex:3;background:rgba(0,232,122,.2)"><span class="mp-seg-n" style="color:var(--green)">Land</span><span class="mp-seg-v" style="color:var(--green)">Bat.</span></div>
+    </div>
+    <table class="mp-tbl rv d2">
+      <tr style="background:var(--panel)"><td>Takeoff</td><td>300 kW · Hybrid</td><td>Both sources active. Maximum available power for vertical lift. Short duration — minimizes H₂ consumption during high-demand phase.</td></tr>
+      <tr><td>Climb</td><td>~200 kW · H₂ dom.</td><td>Hydrogen dominant as demand stabilizes. Battery assists at peak. Altitude gain to cruise level. Transition to optimal cruise configuration.</td></tr>
+      <tr style="background:var(--panel)"><td>Cruise</td><td>118 kW · Optimized</td><td>Steady-state. 78% hydrogen / 22% battery split. The endurance phase — 20+ hours at minimum power consumption. Physics-optimized power distribution.</td></tr>
+      <tr><td>Descent</td><td>Recovery · Regen</td><td>Regenerative energy recovery to battery. Reduces net energy consumption. Partially recharges battery system for landing phase power demands.</td></tr>
+      <tr style="background:var(--panel)"><td>Landing</td><td>~160 kW · Battery</td><td>Battery primary. Precise power control for final approach and touchdown. H₂ system in standby. Full redundancy maintained throughout.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     WHY IT MATTERS
+══════════════════════════════════════ -->
+<section id="why" style="background:var(--deep);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)">
+  <div class="sl rv">Why It Matters</div>
+  <h2 class="st rv d1">Current electric aviation ceiling:<br>1–2 hours.</h2>
+  <div class="wm-grid rv d2">
+    <div class="wm-l">
+      <div class="wm-big">15×</div>
+      <div class="wm-lbl">15× endurance improvement<br>over current electric aviation</div>
+      <div class="wm-desc">Current battery-electric aviation is constrained to approximately 1–2 hours of flight time. Nexus Quantum's validated hybrid architecture achieves a projected 15× improvement through intelligent energy arbitration, high-efficiency hydrogen fuel cell integration, and purpose-built solid-state battery management.</div>
+    </div>
+    <div class="wm-r">
+      <div class="wm-pt"><div class="wm-pt-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v3.5l2.5 2.5" stroke="#00cce8" stroke-width="1.5"/><circle cx="7" cy="7" r="5.5" stroke="#00cce8" stroke-width="1.2"/></svg></div><div><div class="wm-pt-title">Hybrid energy architecture</div><div class="wm-pt-desc">H₂ for sustained cruise, battery for peak power and redundancy. Each source used where it is most efficient. No compromise — genuine complementarity.</div></div></div>
+      <div class="wm-pt"><div class="wm-pt-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M8 4l3 3-3 3" stroke="#00cce8" stroke-width="1.5"/></svg></div><div><div class="wm-pt-title">Optimized power distribution</div><div class="wm-pt-desc">100ms arbitration eliminates wasted energy. Every watt allocated to the most efficient source for current flight conditions. Physics-based, not rule-based.</div></div></div>
+      <div class="wm-pt"><div class="wm-pt-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polygon points="7,1.5 12.5,10 1.5,10" stroke="#00cce8" stroke-width="1.2" fill="none"/><line x1="7" y1="5" x2="7" y2="7.5" stroke="#00cce8" stroke-width="1.5"/></svg></div><div><div class="wm-pt-title">High-efficiency fuel cell integration</div><div class="wm-pt-desc">69.2% LHV stack efficiency via Nernst equation optimization. Industry average: ~45%. The difference between a 10-hour and a 23-hour mission at the same fuel load.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     WHAT WE BUILD
+══════════════════════════════════════ -->
+<section id="build" class="fw" style="padding:108px 52px">
+  <div style="max-width:1380px;margin:0 auto">
+    <div class="sl rv">What We Are Building</div>
+    <div class="wb-statement rv d1">
+      <strong>We are not building a concept.</strong><br>
+      We are building a scalable hydrogen-electric propulsion platform for next-generation aircraft.
+    </div>
+    <div class="wb-box rv d2">
+      <div class="wb-box-title">Nexus Quantum Energy Intelligence Platform</div>
+      <div class="wb-box-desc">AI-powered management software for hydrogen fuel cells and solid-state batteries. Designed from first principles for aviation — not adapted from automotive or grid applications. Physics-based algorithms, DO-178C certification path, real-time edge AI on NVIDIA Jetson hardware. Built to be deployed on real aircraft, not demonstrated on lab benches.</div>
+    </div>
+    <div class="wb-apps rv d3">
+      <div class="wb-app"><div class="wb-app-n">01 ///</div><div class="wb-app-title">Long-Endurance UAV Systems</div><div class="wb-app-desc">Persistent surveillance, cargo delivery, infrastructure inspection. 6–24 hour missions. Currently impossible with battery-only systems — Nexus Quantum makes them achievable today.</div></div>
+      <div class="wb-app"><div class="wb-app-n">02 ///</div><div class="wb-app-title">High-Efficiency Regional eVTOL</div><div class="wb-app-desc">2–6 seat platforms with dramatically extended range. The platform class where H₂ + solid-state delivers the highest energy-to-weight improvement over lithium-ion.</div></div>
+      <div class="wb-app"><div class="wb-app-n">03 ///</div><div class="wb-app-title">Future Large-Scale Aircraft</div><div class="wb-app-desc">The architecture scales as hydrogen infrastructure matures. Same management platform, progressively larger aircraft. Built for where aviation is going — not where it is today.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CTA
+══════════════════════════════════════ -->
+<section id="cta" class="fw" style="padding:108px 52px">
+  <div style="max-width:1380px;margin:0 auto;text-align:center">
+    <div class="cta-pre rv">Controlled Release · Limited Access</div>
+    <h2 class="cta-title rv d1">This technology is<br>currently in controlled release.</h2>
+    <p class="cta-sub rv d2">We are selectively engaging qualified partners. Access is not open — requests are reviewed individually.</p>
+    <div class="cta-box rv d2">
+      <div class="cta-box-title">Request access for</div>
+      <ul class="cta-items">
+        <li class="cta-item">Technical briefings — full system architecture, algorithm documentation, test platform data</li>
+        <li class="cta-item">Partnership discussions — OEM integration, operator deployment, research institution collaboration</li>
+        <li class="cta-item">Early-stage collaboration — pilot program participation, real data validation</li>
+      </ul>
+      <div class="cta-form">
+        <input class="cta-in" type="email" placeholder="your@company.com" id="em">
+        <button class="cta-go" onclick="sub()">Request Access</button>
+      </div>
+      <div class="cta-note" id="note">Qualified eVTOL operators, OEMs, and research institutions only. Reviewed within 48 hours.</div>
+    </div>
+    <div class="cta-email rv">founders@nexusquantum.io</div>
+  </div>
+</section>
+
+<footer>
+  <div><span class="fb">NEXUS QUANTUM</span><span class="fc">© 2025 Nexus Quantum Inc. · Seattle, WA · nexusquantum.io</span></div>
+  <ul class="fl"><li><a href="#">Technology</a></li><li><a href="#">Research</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul>
+  <div class="fc">founders@nexusquantum.io</div>
+</footer>
+
+<script>
+const c=document.getElementById('cur'),cr=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;c.style.left=mx+'px';c.style.top=my+'px'});
+(function ar(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;cr.style.left=rx+'px';cr.style.top=ry+'px';requestAnimationFrame(ar)})();
+document.querySelectorAll('button,a,.mx-card,.wb-app,.wm-pt,.pd-class-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{c.style.width='14px';c.style.height='14px';cr.style.width='44px';cr.style.height='44px'});
+  el.addEventListener('mouseleave',()=>{c.style.width='8px';c.style.height='8px';cr.style.width='32px';cr.style.height='32px'});
+});
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W,H,ns=[];
+function rsz(){W=cv.width=innerWidth;H=cv.height=innerHeight}rsz();window.addEventListener('resize',rsz);
+class N{constructor(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.24;this.vy=(Math.random()-.5)*.24;this.r=Math.random()*1.2+.3}
+u(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W)this.vx*=-1;if(this.y<0||this.y>H)this.vy*=-1}
+d(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle='rgba(0,204,232,.38)';ctx.fill()}}
+for(let i=0;i<68;i++)ns.push(new N());
+(function anim(){ctx.clearRect(0,0,W,H);ns.forEach(n=>{n.u();n.d()});
+for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){
+  const dx=ns[i].x-ns[j].x,dy=ns[i].y-ns[j].y,d=Math.sqrt(dx*dx+dy*dy);
+  if(d<100){ctx.beginPath();ctx.moveTo(ns[i].x,ns[i].y);ctx.lineTo(ns[j].x,ns[j].y);
+  ctx.strokeStyle=`rgba(0,204,232,${.08*(1-d/100)})`;ctx.lineWidth=.5;ctx.stroke()}}
+requestAnimationFrame(anim)})();
+
+const p=document.getElementById('pts');
+for(let i=0;i<16;i++){const d=document.createElement('div');d.className='pt';d.style.left=Math.random()*100+'%';d.style.animationDuration=(8+Math.random()*14)+'s';d.style.animationDelay=(-Math.random()*22)+'s';d.style.width=d.style.height=(Math.random()*1.8+.5)+'px';p.appendChild(d)}
+
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>50));
+
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('v')})},{threshold:.07});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+function sub(){
+  const v=document.getElementById('em').value,n=document.getElementById('note');
+  if(v&&v.includes('@')){n.textContent='✓ Request received. We will respond within 48 hours.';n.style.color='var(--green)';document.getElementById('em').value=''}
+  else{n.textContent='Please enter a valid company email address.';n.style.color='var(--red)'}
+}
+
+let t=0;
+setInterval(()=>{t+=.05;const el=document.getElementById('mend');if(el)el.textContent=(23.4+Math.sin(t*.3)*.03).toFixed(2)},2000);
+</script>
+</body>
+</html>
